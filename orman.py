@@ -557,7 +557,12 @@ def island():
         a.append(counted("fish",move(fade_uc+balik,nehir,26,26*i/COUNTS["fish"],'rotate="auto"')))
     for u,v,rows in grid("cap",14,2):
         x,y=plane(1.4+50*u,145+38*v)
-        a.append(counted("cap",use("cap",x+4*math.sin(u*40)+(5 if v>.5 else -5),y+1.9*math.sin(u*90),(.48+.07*math.cos(u*31))*2/rows)))
+        mx,my = x+4*math.sin(u*40)+(5 if v>.5 else -5), y+1.9*math.sin(u*90)
+        boy = (.48+.07*math.cos(u*31))*2/rows
+        # ara sıra, her biri kendi zamanında "boink": dibinden basılıp esner
+        boink = ('<animateTransform attributeName="transform" type="scale" values="1 1;1 1;1.25 .7;.82 1.3;1.1 .9;1 1" '
+                 f'keyTimes="0;.86;.89;.93;.96;1" dur="{num(r.uniform(4,9))}s" begin="-{num(r.uniform(0,9))}s" repeatCount="indefinite"/>')
+        a.append(counted("cap",at(mx,my+16*boy,group(boink+use("cap",0,-16*boy,boy)))))
     a += [weather(hx,[75,87,93],.78,"#765386","#b478a3","#3d6fc4" if not NIGHT else "#9fd8ff","poly"),peak(hx,8)]
     a.append(fauna([[(236,225,.49),(391,177,.52),(445,144,.48),(549,220,.44),(693,260,.44),(777,207,.46)],
         [(261,313,-.92),(464,184,.57),(708,139,.55),(765,284,-.53)],
