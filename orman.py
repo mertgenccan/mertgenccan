@@ -494,7 +494,9 @@ def island():
         x0,y0 = edge[0]
         agiz = (x0+.56*(water+pad), y0+water+pad)
         alt = [(x,y+water+pad) for x,y in edge if x > agiz[0]+2]
-        return poly([(x0-.56*pad,y0-pad)]+[(x,y-pad) for x,y in edge[1:]]+alt[::-1]+[agiz],c)
+        xn,yn = edge[-1]   # sağ uç da aynı eğimle adanın kenarında biter
+        son = [(xn-.56*pad,yn-pad),(xn+.56*(water+pad),yn+water+pad)]
+        return poly([(x0-.56*pad,y0-pad)]+[(x,y-pad) for x,y in edge[1:-1]]+son+alt[::-1]+[agiz],c)
     a += [ribbon(4,"#ffdb8b"),ribbon(0,"url(#pool)")]
     for w in range(1,N if water else 0,2):
         x,y = edge[w]
