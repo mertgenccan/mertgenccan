@@ -13,6 +13,6 @@
 
 ![Inventory](https://skillicons.dev/icons?i=ts,nodejs,py,kafka,docker,githubactions,godot)
 
-### 🏙️ My contribution city
+### 🌳 My contribution habitat
 
-![3D contribution city](./profile-3d-contrib/profile-night-rainbow.svg)
+![A living habitat grown from my contributions](https://raw.githubusercontent.com/mertgenccan/mertgenccan/output/orman.svg)
