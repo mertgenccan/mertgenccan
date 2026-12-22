@@ -4,8 +4,9 @@ import datetime, json, math, os, random, urllib.request
 
 SORGU = """{user(login:"%s"){contributionsCollection{
  totalCommitContributions totalIssueContributions totalPullRequestContributions
- totalPullRequestReviewContributions totalRepositoryContributions
- commitContributionsByRepository(maxRepositories:100){contributions{totalCount} repository{primaryLanguage{name}}}
+ issueContributionsByRepository(maxRepositories:100){repository{nameWithOwner}}
+ pullRequestContributionsByRepository(maxRepositories:100){repository{nameWithOwner}}
+ commitContributionsByRepository(maxRepositories:100){contributions{totalCount} repository{nameWithOwner primaryLanguage{name}}}
  contributionCalendar{totalContributions weeks{contributionDays{date contributionCount weekday}}}}}}"""
 kullanici = os.environ.get("USERNAME_GH", "mertgenccan")
 istek = urllib.request.Request("https://api.github.com/graphql",
@@ -24,7 +25,9 @@ else:
     ilk = sorted(diller.items(), key=lambda d: -d[1])[:5]
     toplam_commit = c["totalCommitContributions"]
     ist = {"commit": toplam_commit, "issue": c["totalIssueContributions"], "pr": c["totalPullRequestContributions"],
-           "review": c["totalPullRequestReviewContributions"], "repo": c["totalRepositoryContributions"],
+           # commit, issue veya PR ile katkı verilen farklı repolar (adlar yalnızca saymak için)
+           "repo": len({k["repository"]["nameWithOwner"] for tur in ("commit", "issue", "pullRequest")
+                        for k in c[tur + "ContributionsByRepository"]}),
            "diller": ilk + [("other", max(0, toplam_commit - sum(n for _, n in ilk)))]}
 
 G, Y = 1200, 820
@@ -119,18 +122,14 @@ for i in range(min(14, max(1, ist["pr"] // 45)) if ist["pr"] else 0):
     x = 40 + i * 83 + r.randint(-20, 20)
     s.append(koy(x, 645 + 12 * math.sin(x / 110) + pr_w / 2, anim("z", balik)))
 
-# --- Kıyı: mantar = issue, çadır = repo, baykuş = review ---
+# --- Kıyı: mantar = issue, çadır = katkı verilen repo ---
 for i in range(min(30, ist["issue"] // 12)):
     x = r.uniform(30, 800)
     s.append(koy(x, 643 + 12 * math.sin(x / 110) - r.uniform(0, 6), '<rect x="-2" y="-8" width="4" height="8" fill="#eadfc8"/><path d="M-8-7q8-13 16 0z" fill="#e5484d"/><circle cx="-2" cy="-11" r="1.4" fill="#fff"/><circle cx="3" cy="-9" r="1.2" fill="#fff"/>'))
-for i in range(min(6, ist["repo"])):
+olcek_repo = max(1, math.ceil(ist["repo"] / 8))
+for i in range(math.ceil(ist["repo"] / olcek_repo)):
     s.append(koy(70 + i * 62, 634, '<path d="M-24 0L0-32L24 0Z" fill="#d97742"/><path d="M-8 0L0-20L8 0Z" fill="#3b2314"/>'))
     s.append(koy(100 + i * 62, 636, anim("y", '<path d="M-5 0q0-10 5-15q6 8 5 15z" fill="#ffb02e"/><path d="M-2 0q0-5 2-8q3 4 2 8z" fill="#fff27a"/>')))
-baykus = '<ellipse cy="-12" rx="10" ry="13" fill="#8b6a4a"/><circle cx="-4" cy="-17" r="4" fill="#fff"/><circle cx="4" cy="-17" r="4" fill="#fff"/><circle cx="-4" cy="-17" r="1.8"/><circle cx="4" cy="-17" r="1.8"/><path d="M-2-13h4l-2 4z" fill="#ffb02e"/>'
-dal = '<path d="M-50 0h80" stroke="#5a3a24" stroke-width="6"/>'
-yuva = '<path d="M-14-6q14 14 28 0z" fill="#a1825a"/>' if not ist["review"] else "".join(koy(-30 + i * 22, -2, baykus) for i in range(min(3, 1 + ist["review"] // 20)))
-s.append(koy(1150, 650, '<path d="M20 0V-70" stroke="#5a3a24" stroke-width="10"/><g transform="translate(0 -62)">' + dal + yuva + '</g>', 1.2))
-
 # --- Hayvanlar = diller (sayı, paya göre) ---
 def kelebek(t): return anim("k", f'<path d="M0 0C-14-14-16 6 0 2C16 6 14-14 0 0" fill="{t}"/><path d="M0-4v9" stroke="#222" stroke-width="1.5"/>', 1)
 def tukan(t): return f'<ellipse rx="11" ry="8" fill="#16181d"/><circle cx="9" cy="-6" r="6" fill="#16181d"/><circle cx="10" cy="-7" r="2" fill="#fff"/><path d="M13-9q16 0 15 8q-7-4-15-2z" fill="{t}"/>' + anim("k", '<path d="M-3-3q-14-16-20-2q10-2 18 8z" fill="#2d313a"/>', 1)
@@ -186,8 +185,8 @@ for i, (ikon, dil, hayvan, pay) in enumerate(rehber):
     x = 45 + i * 195
     s.append(koy(x, 764, ikon) + f'<text x="{x+32}" y="763" font-size="14" font-weight="bold" fill="#eef7ee">{dil} {pay}</text><text x="{x+32}" y="778" font-size="11" fill="#8fb0a0">{hayvan}</text>')
 ozet = [f'🌳 {ist["commit"]:,} commits → trees', f'🐟 {ist["pr"]:,} pull requests → river', f'🍄 {ist["issue"]:,} issues → mushrooms',
-        f'🦉 {ist["review"]:,} reviews → ' + ("empty nest" if not ist["review"] else "owls"), f'⛺ {ist["repo"]:,} new repos → camps']
-s += [f'<text x="{30+i*236}" y="806" font-size="13" fill="#cfe3d8">{m}</text>' for i, m in enumerate(ozet)]
+        f'⛺ {ist["repo"]:,} repos contributed to → camps' + (f' (1 tent ≈ {olcek_repo})' if olcek_repo > 1 else '')]
+s += [f'<text x="{30+i*295}" y="806" font-size="13" fill="#cfe3d8">{m}</text>' for i, m in enumerate(ozet)]
 
 STIL = """.a{animation:sallan 5s ease-in-out infinite}.d{stroke:YAGMUR;stroke-width:1.6;animation:yag .8s linear infinite}
 .b{animation:suzul 8s ease-in-out infinite}.y{animation:parla 3s ease-in-out infinite}.k{animation:kanat .5s ease-in-out infinite}
