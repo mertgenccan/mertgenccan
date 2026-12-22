@@ -65,7 +65,6 @@ CSS = """
 @keyframes fall{0%,100%{opacity:0}40%,65%{opacity:1}100%{transform:translateY(27px)}}
 .swim{animation:swim 5s ease-in-out infinite}
 @keyframes swim{50%{transform:translate(3px,-1px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 """
 
 
@@ -331,7 +330,7 @@ def weather(x,y,scale,color,light,drop,style="round"):
             for b in range(5):
                 xx,yy = r.randint(-36,38),r.randint(3,30)
                 streaks += f"M{xx} {yy}l-3 10"
-            stuff += anim("rain",line(streaks,drop,1.8),a*.19)
+            stuff += anim("rain",line(streaks,drop,2.6),a*.19)
         if j == 0:
             stuff += anim("flash",path("M1-3L-13 25H-2L-9 48L15 17H4L14-3Z","#ffdc5a"))
         out.append(at(x(w),y[j],stuff+anim("bob",cloud,2*j),scale))
@@ -450,9 +449,11 @@ def island():
     def plane(w,d):
         return (228+w*9.57+d*.56,288-w*1.54+d)
     def hx(w): return plane(w+.5,45)[0]
-    def cloud(x,y,s):
-        return at(x,y,anim("drift",path("M-73 2L-39-7L-28-5L0-29L17-26L30-10L49-14L80 3L36 8L-25 8Z","#fff4d7")
-                 +path("M-73 2L2-3L25 3L80 3L11 16Z","#f9d6c6"),x/50),s)
+    def cloud(x,y,s):   # soldan sağa boydan boya geçer; x başlangıç konumu
+        govde = (path("M-73 2L-39-7L-28-5L0-29L17-26L30-10L49-14L80 3L36 8L-25 8Z","#fff4d7")
+                 +path("M-73 2L2-3L25 3L80 3L11 16Z","#f9d6c6"))
+        sure = 50/s
+        return at(0,y,move(at(0,0,govde,s),"M90 0H960",sure,sure*(x-90)/870))
     a += [fade(.2,dot(361,137,86,WHITE)),dot(361,137,64,"#fff2b0"),cloud(292,149,.91),cloud(461,93,.57),
           cloud(827,119,.87),cloud(266,451,.83),cloud(785,487,.68),cloud(500,513,.44)]
     for i in range(31):
@@ -499,7 +500,12 @@ def island():
     x,y = edge[0]
     a.append(at(x,y,rect(0,0,water,142,"url(#foam)")+rect(0,0,water*.18,127,"#50cdd7")))
     for j in range(7 if water else 0):
-        a.append(anim("fall",rect(x+j*water/7,y+6+j*5,1.7,67,WHITE),j*.21))
+        a.append(f'<path d="M{num(x+j*water/7+1)} {num(y+4)}v{num(118+j%3*6)}" stroke="#ffffff" stroke-width="2.4" stroke-dasharray="16 12" opacity=".85">'
+                 f'<animate attributeName="stroke-dashoffset" from="28" to="0" dur="{num(.5+j%3*.08)}s" repeatCount="indefinite"/></path>')
+    for i in range(4 if water else 0):   # döküldüğü yerde köpük
+        a.append(f'<circle cx="{num(x+water*(i+.5)/4)}" cy="{num(y+130)}" r="4" fill="#fff" opacity="0">'
+                 f'<animate attributeName="r" values="3;11" dur="1.2s" begin="-{num(i*.3)}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="opacity" values=".8;0" dur="1.2s" begin="-{num(i*.3)}s" repeatCount="indefinite"/></circle>')
     a += [cloud(295,518,.5),cloud(342,531,.37)]
     for w in range(0,N,3):
         x,y = plane(w,185)
@@ -539,7 +545,7 @@ def island():
     for u,v,rows in grid("cap",14,2):
         x,y=plane(1.4+50*u,145+38*v)
         a.append(counted("cap",use("cap",x+4*math.sin(u*40)+(5 if v>.5 else -5),y+1.9*math.sin(u*90),(.48+.07*math.cos(u*31))*2/rows)))
-    a += [weather(hx,[75,87,93],.78,"#765386","#b478a3","#756697","poly"),peak(hx,8)]
+    a += [weather(hx,[75,87,93],.78,"#765386","#b478a3","#3d6fc4" if not NIGHT else "#9fd8ff","poly"),peak(hx,8)]
     a.append(fauna([[(236,225,.49),(391,177,.52),(445,144,.48),(549,220,.44),(693,260,.44),(777,207,.46)],
         [(261,313,-.92),(464,184,.57),(708,139,.55),(765,284,-.53)],
         [(444,326,-.66),(659,299,.63)],[(400,334,.76),(575,311,.71)],
