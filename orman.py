@@ -297,7 +297,7 @@ def fauna(locations):
             if key == "bird" and i == 0:
                 out.append(at(x,y,anim("bob",body,0)))
             elif flying:   # tukanlar gökyüzünü boydan boya geçer
-                out.append(move(body,f"M120 {y}C300 {y-70} 520 {y+60} 900 {y-25}",17+3*i,5.5*i))
+                out.append(move(use("flight",0,0,abs(s)),f"M120 {y}C300 {y-70} 520 {y+60} 900 {y-25}",17+3*i,5.5*i))
             elif key == "wing":   # kelebekler çiçek arar gibi dolanır
                 out.append(at(x,y,move(body,"M0 0C25-35 70-20 45 5S10 40-15 20S-60-5-45-25S-15 20 0 0Z",9+i%4*2,2.3*i)))
             elif key == "bug":
