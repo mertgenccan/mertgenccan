@@ -491,21 +491,32 @@ def island():
     rate,water = river_size(15,43)
     edge = pointrow(shore)
     def ribbon(pad,c):
-        return poly([(x,y-pad) for x,y in edge]+[(x,y+water+pad) for x,y in reversed(edge)],c)
+        x0,y0 = edge[0]
+        agiz = (x0+.56*(water+pad), y0+water+pad)
+        alt = [(x,y+water+pad) for x,y in edge if x > agiz[0]+2]
+        return poly([(x0-.56*pad,y0-pad)]+[(x,y-pad) for x,y in edge[1:]]+alt[::-1]+[agiz],c)
     a += [ribbon(4,"#ffdb8b"),ribbon(0,"url(#pool)")]
     for w in range(1,N if water else 0,2):
         x,y = edge[w]
         y += r.uniform(.1,.9)*water
         a.append(anim("glimmer",line(f"M{x:.1f} {y:.1f}l11-2","#bdfff5",2),w*.7))
     x,y = edge[0]
-    a.append(at(x,y,rect(0,0,water,142,"url(#foam)")+rect(0,0,water*.18,127,"#50cdd7")))
-    for j in range(7 if water else 0):
-        a.append(f'<path d="M{num(x+j*water/7+1)} {num(y+4)}v{num(118+j%3*6)}" stroke="#ffffff" stroke-width="2.4" stroke-dasharray="16 12" opacity=".85">'
-                 f'<animate attributeName="stroke-dashoffset" from="28" to="0" dur="{num(.5+j%3*.08)}s" repeatCount="indefinite"/></path>')
-    for i in range(4 if water else 0):   # döküldüğü yerde köpük
-        a.append(f'<circle cx="{num(x+water*(i+.5)/4)}" cy="{num(y+130)}" r="4" fill="#fff" opacity="0">'
-                 f'<animate attributeName="r" values="3;11" dur="1.2s" begin="-{num(i*.3)}s" repeatCount="indefinite"/>'
-                 f'<animate attributeName="opacity" values=".8;0" dur="1.2s" begin="-{num(i*.3)}s" repeatCount="indefinite"/></circle>')
+    def agiz(t,asagi=0):   # t: 0 arka köşe, 1 ön köşe
+        return (x+.56*water*t-3, y+water*t+asagi)
+    if water:
+        boy = 112
+        a += [poly([agiz(0),agiz(1),agiz(1,boy),agiz(0,boy)],"url(#foam)"),
+              poly([agiz(0),agiz(.3),agiz(.3,boy-14),agiz(0,boy-14)],"#3fbdd0")]
+        for j in range(6):
+            ux,uy = agiz((j+.5)/6,2)
+            a.append(f'<path d="M{num(ux)} {num(uy)}v{num(boy-8-j%3*9)}" stroke="#fff" stroke-width="2.2" stroke-dasharray="15 13" opacity=".85">'
+                     f'<animate attributeName="stroke-dashoffset" from="28" to="0" dur="{num(.5+j%3*.08)}s" repeatCount="indefinite"/></path>')
+        a.append(line("M{} {}L{} {}".format(*map(num,agiz(0)+agiz(1))),"#e6fffd",4))   # köpüklü kenar
+        for i in range(5):   # döküldüğü yerde pus
+            ux,uy = agiz((i+.5)/5,boy)
+            a.append(f'<circle cx="{num(ux)}" cy="{num(uy)}" r="6" fill="#fff" opacity=".5">'
+                     f'<animate attributeName="r" values="4;13" dur="1.4s" begin="-{num(i*.28)}s" repeatCount="indefinite"/>'
+                     f'<animate attributeName="opacity" values=".9;0" dur="1.4s" begin="-{num(i*.28)}s" repeatCount="indefinite"/></circle>')
     a += [cloud(295,518,.5),cloud(342,531,.37)]
     for w in range(0,N,3):
         x,y = plane(w,185)
@@ -567,12 +578,11 @@ def island():
         a += [dot(40,y,21,"#ffddb5"),use(key,40,y,.6),label(70,y+1,name,14,WHITE,700),
               label(180,y+1,f"{pct}%",14,"#ffcd91",700,"end"),rect(70,y+10,109,4,"#614b6e",2),
               rect(70,y+10,pct*109/100,4,"#ffab83",2)]
-    a += [gauge(edge[0][0]+6,edge[0][1],water,rate,ink),
-          line("M328 258L342 284M557 160L581 200M295 530V494M760 499L845 450V388L804 367",ink,2),
+    a += [line("M328 258L342 284M557 160L581 200M295 530V494M760 499L845 450V388L804 367",ink,2),
           dot(342,284,4,ink),dot(581,200,4,ink),
           dot(295,494,5,WHITE),dot(295,494,3,ink),dot(804,367,5,WHITE),dot(804,367,3,ink),
           caption("tent",245,209,180,4),
-          caption("tree",473,112,166,4),caption("fish",211,530,214,4,rate),
+          caption("tree",473,112,166,4),caption("fish",211,530,214,4),
           caption("cap",635,497,184,4)]
     save(4,"Sky island",597,defs,a)
 
